@@ -1,0 +1,149 @@
+{
+  "$comment": "Example taste profile: a large house or penthouse with outdoor area and a sea/landmark view (Rio de Janeiro). Copy to ~/.deco/imoveis/profile.json and edit. Top-level keys you set replace the built-in defaults in server/lib/score.ts; keys you omit keep them. Text is matched lowercase and without accents (group terms and condition.bad are regexes). Codes are portal amenity codes.",
+  "base": 50,
+  "groups": {
+    "outdoor": {
+      "label": "área externa",
+      "w": 7,
+      "cap": 28,
+      "terms": {
+        "quintal": "quintal",
+        "jardi?m": "jardim",
+        "gramado": "gramado",
+        "area externa": "área externa",
+        "terraco": "terraço",
+        "piscina": "piscina",
+        "area privativa": "área privativa",
+        "\\bdeck\\b": "deck",
+        "solarium": "solário"
+      },
+      "codes": {
+        "QUINTAL": "quintal",
+        "BACKYARD": "quintal",
+        "JARDIM": "jardim",
+        "GARDEN": "jardim",
+        "GRASS": "gramado",
+        "POOL": "piscina",
+        "PISCINA_PRIVATIVA": "piscina",
+        "VARANDA_GOURMET": "varanda gourmet",
+        "CHURRASQUEIRA": "churrasqueira",
+        "BARBECUE_GRILL": "churrasqueira"
+      }
+    },
+    "view": {
+      "label": "vista",
+      "w": 7,
+      "cap": 21,
+      "terms": {
+        "pao de acucar": "Pão de Açúcar",
+        "\\bmar\\b": "mar",
+        "\\bbaia\\b": "baía",
+        "morro da urca": "Morro da Urca",
+        "cristo redentor": "Cristo",
+        "enseada": "enseada",
+        "vista (?:panoramica|deslumbrante|maravilhosa|linda|eterna)": "vista"
+      },
+      "codes": {
+        "SEA_VIEW": "mar",
+        "PANORAMIC_VIEW": "vista",
+        "MOUNTAIN_VIEW": "morro"
+      }
+    },
+    "bright": {
+      "label": "clara/ampla",
+      "w": 2,
+      "cap": 6,
+      "terms": {
+        "iluminad": "iluminada",
+        "luminos": "iluminada",
+        "\\bampl[oa]s?\\b": "ampla",
+        "pe[- ]direito": "pé-direito",
+        "integrad": "integrada",
+        "ventilad": "ventilada"
+      },
+      "codes": {
+        "LUMINOSIDADE_NATURAL": "iluminada",
+        "VISTA_LIVRE": "vista livre",
+        "LARGE_ROOM": "ampla",
+        "LARGE_WINDOW": "iluminada",
+        "HIGH_CEILING_HEIGHT": "pé-direito",
+        "INTEGRATED_ENVIRONMENTS": "integrada",
+        "NATURAL_VENTILATION": "ventilada"
+      }
+    }
+  },
+  "condoCodes": [
+    "POOL",
+    "GARDEN",
+    "GRASS",
+    "BARBECUE_GRILL",
+    "CHURRASQUEIRA"
+  ],
+  "cobertura": {
+    "terms": [
+      "cobertura",
+      "terreo com area privativa",
+      "garden"
+    ],
+    "codes": [
+      "PENTHOUSE",
+      "APARTAMENTO_COBERTURA"
+    ]
+  },
+  "condition": {
+    "good": [
+      "reformad",
+      "renovad",
+      "retrofit",
+      "impecavel",
+      "pronta para morar"
+    ],
+    "bad": [
+      "para reformar",
+      "a reformar",
+      "precisa de reforma",
+      "necessita (?:de )?reforma",
+      "\\boriginal\\b",
+      "reforma total"
+    ],
+    "buy": {
+      "good": 12,
+      "bad": -8
+    },
+    "rent": {
+      "good": 10,
+      "bad": -20
+    }
+  },
+  "choppy": {
+    "terms": [
+      "planta recortada",
+      "muitos comodos",
+      "comodos pequenos"
+    ],
+    "w": -8,
+    "maxBedrooms": 5,
+    "manyRoomsW": -5
+  },
+  "size": {
+    "sweet": [
+      250,
+      450
+    ],
+    "bonus": 10,
+    "floor": 200,
+    "ceil": 500,
+    "maxPenalty": 15
+  },
+  "kind": {
+    "house": 4,
+    "other": -25
+  },
+  "visual": {
+    "condition": { "buy": 6, "rent": 8 },
+    "outdoor": 8,
+    "light": 3,
+    "layout": 3,
+    "rentBad": -15
+  }
+}
