@@ -7,6 +7,7 @@ import {
   listSearches,
   loadInbox,
   loadSearch,
+  SEARCH_ID_RE,
   saveInbox,
   saveSearch,
 } from "../lib/storage.ts";
@@ -55,7 +56,7 @@ export const SEARCH_GET = createTool({
   id: "SEARCH_GET",
   description: "Uma busca salva com histórico de rodadas (até 30).",
   annotations: { title: "Get saved search", readOnlyHint: true },
-  inputSchema: z.object({ id: z.string() }),
+  inputSchema: z.object({ id: z.string().regex(SEARCH_ID_RE) }),
   execute: async ({ context }) => {
     const s = await loadSearch(context.id);
     return s ? { ...brief(s), history: s.history } : { error: "não encontrada" };
@@ -67,7 +68,7 @@ export const SEARCH_UPDATE = createTool({
   description: "Atualiza nome e/ou consulta de uma busca salva (o histórico de vistos é mantido).",
   annotations: { title: "Update saved search" },
   inputSchema: z.object({
-    id: z.string(),
+    id: z.string().regex(SEARCH_ID_RE),
     name: z.string().optional(),
     query: querySchema.partial().optional(),
   }),
@@ -89,7 +90,7 @@ export const SEARCH_DELETE = createTool({
   id: "SEARCH_DELETE",
   description: "Apaga uma busca salva.",
   annotations: { title: "Delete saved search", destructiveHint: true },
-  inputSchema: z.object({ id: z.string() }),
+  inputSchema: z.object({ id: z.string().regex(SEARCH_ID_RE) }),
   execute: async ({ context }) => ({ deleted: await deleteSearch(context.id) }),
 });
 
@@ -98,7 +99,7 @@ export const SEARCH_RUN = createTool({
   description:
     'Roda uma busca salva (id) ou todas ("all"): compara com os anúncios já vistos e retorna novos, baixas de preço e sumidos; joga novidades no inbox. Teto de 30 requests por rodada; consultas idênticas em <6h vêm do cache. Fonte que falhou aparece em "failed" — não é "0 novos".',
   annotations: { title: "Run saved searches" },
-  inputSchema: z.object({ id: z.string().describe('id da busca ou "all"') }),
+  inputSchema: z.object({ id: z.union([z.literal("all"), z.string().regex(SEARCH_ID_RE)]).describe('id da busca ou "all"') }),
   execute: async ({ context }) => {
     const list =
       context.id === "all"

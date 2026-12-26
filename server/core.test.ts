@@ -141,3 +141,27 @@ test("photos: visual scores weigh heavily; rent needs move-in ready; gallery hel
   expect(glueImg("https://resizedimgs.zapimoveis.com.br/img/vr-listing/8b126981133909200b4c18e335c4903f/{description}.webp?action={action}&dimension={width}x{height}"))
     .toBe("https://resizedimgs.zapimoveis.com.br/img/vr-listing/8b126981133909200b4c18e335c4903f/foto.jpg?action=fit-in&dimension=800x600");
 });
+
+test("ids: saved-search and listing ids cannot leave the state directory", async () => {
+  const { STATE_DIR, deleteSearch, loadSearch, photosDir, saveSearch } = await import("./lib/storage.ts");
+  const { mkdir } = await import("node:fs/promises");
+  // a file outside the state dir that a crafted id would point at
+  const outside = join(STATE_DIR, "..", `outside-${Date.now()}`);
+  await mkdir(outside, { recursive: true });
+  await Bun.write(join(outside, "victim.json"), "{}");
+  const evil = `../../${outside.split("/").pop()}/victim`;
+  expect(await deleteSearch(evil)).toBe(false);
+  expect(await Bun.file(join(outside, "victim.json")).exists()).toBe(true);
+  expect(await loadSearch(evil)).toBeNull();
+  await expect(saveSearch({ id: evil } as never)).rejects.toThrow();
+  // regular ids keep working
+  const now = new Date().toISOString();
+  const s = { id: "0a1b2c3d", name: "n", query: {} as never, createdAt: now, updatedAt: now, seen: {}, history: [] };
+  await saveSearch(s);
+  expect((await loadSearch("0a1b2c3d"))?.name).toBe("n");
+  expect(await deleteSearch("0a1b2c3d")).toBe(true);
+  // photos dir
+  expect(() => photosDir("quintoandar", "../../x")).toThrow();
+  expect(() => photosDir("quintoandar", "a/b")).toThrow();
+  expect(photosDir("quintoandar", "893456789")).toBe(join(STATE_DIR, "photos", "quintoandar-893456789"));
+});
