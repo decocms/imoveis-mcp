@@ -5,7 +5,7 @@ import { MAX_NEIGHBORHOODS, runQuery } from "../lib/search.ts";
 import { loadProfile, scoreListing } from "../lib/score.ts";
 import { getPhotos, ImageBudget, MAX_PHOTOS } from "../lib/photos.ts";
 import { gluePage, quintoandarDetail } from "../lib/sources.ts";
-import { getIndexed, loadConfig, loadRatings, loadTexts, loadVisual, saveRating, saveText, saveVisual } from "../lib/storage.ts";
+import { getIndexed, LISTING_ID_RE, loadConfig, loadRatings, loadTexts, loadVisual, saveRating, saveText, saveVisual } from "../lib/storage.ts";
 import { SOURCES } from "../lib/types.ts";
 
 export const querySchema = z.object({
@@ -63,7 +63,7 @@ export const GET_LISTING = createTool({
   annotations: { title: "Get listing", readOnlyHint: true },
   inputSchema: z.object({
     source: z.enum(SOURCES as [string, ...string[]]),
-    id: z.string(),
+    id: z.string().regex(LISTING_ID_RE),
   }),
   execute: async ({ context }) => {
     const key = `${context.source}:${context.id}`;
@@ -100,7 +100,7 @@ export const RATE_LISTING = createTool({
   annotations: { title: "Rate listing" },
   inputSchema: z.object({
     source: z.enum(SOURCES as [string, ...string[]]),
-    id: z.string(),
+    id: z.string().regex(LISTING_ID_RE),
     score: z.number().min(1).max(5),
     notes: z.string().optional(),
   }),
@@ -111,7 +111,7 @@ export const RATE_LISTING = createTool({
   },
 });
 
-const ref = { source: z.enum(SOURCES as [string, ...string[]]), id: z.string() };
+const ref = { source: z.enum(SOURCES as [string, ...string[]]), id: z.string().regex(LISTING_ID_RE) };
 
 export const GET_PHOTOS = createTool({
   id: "get_photos",

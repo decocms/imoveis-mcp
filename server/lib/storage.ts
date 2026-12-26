@@ -34,10 +34,17 @@ export async function loadConfig(): Promise<Config> {
 }
 
 // --- saved searches ---
-const searchPath = (id: string) => join(SEARCHES_DIR, `${id}.json`);
-export const saveSearch = (s: SavedSearch) => writeJson(searchPath(s.id), s);
-export const loadSearch = (id: string) =>
-  readJson<SavedSearch | null>(searchPath(id), null);
+/** Saved-search ids are `crypto.randomUUID().slice(0, 8)`: 8 lowercase hex chars, nothing else. */
+export const SEARCH_ID_RE = /^[0-9a-f]{8}$/;
+/** Portal listing ids (numeric or short slugs): safe to embed in a path segment or URL path. */
+export const LISTING_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const searchPath = (id: string) => {
+  if (!SEARCH_ID_RE.test(id)) throw new Error("id de busca inválido");
+  return join(SEARCHES_DIR, `${id}.json`);
+};
+export const saveSearch = async (s: SavedSearch) => writeJson(searchPath(s.id), s);
+export const loadSearch = async (id: string) =>
+  SEARCH_ID_RE.test(id) ? readJson<SavedSearch | null>(searchPath(id), null) : null;
 export async function listSearches(): Promise<SavedSearch[]> {
   await mkdir(SEARCHES_DIR, { recursive: true });
   const files = (await readdir(SEARCHES_DIR)).filter((f) => f.endsWith(".json"));
@@ -47,6 +54,7 @@ export async function listSearches(): Promise<SavedSearch[]> {
   return all.filter((s): s is SavedSearch => !!s);
 }
 export async function deleteSearch(id: string): Promise<boolean> {
+  if (!SEARCH_ID_RE.test(id)) return false;
   try {
     await unlink(searchPath(id));
     return true;
@@ -101,4 +109,7 @@ export async function saveVisual(key: string, v: Omit<Visual, "at">): Promise<vo
   all[key] = { ...v, at: new Date().toISOString() };
   await writeJson(VISUAL, all);
 }
-export const photosDir = (source: string, id: string) => join(STATE_DIR, "photos", `${source}-${id}`);
+export const photosDir = (source: string, id: string) => {
+  if (!LISTING_ID_RE.test(id) || !LISTING_ID_RE.test(source)) throw new Error("id de anúncio inválido");
+  return join(STATE_DIR, "photos", `${source}-${id}`);
+};
