@@ -1,4 +1,5 @@
 import { withRuntime } from "@decocms/runtime";
+import { forbidden, isLocalRequest } from "./lib/guard.ts";
 import { GET_LISTING, GET_PHOTOS, RATE_LISTING, RATE_PHOTOS, SEARCH_LISTINGS } from "./tools/listings.ts";
 import {
   INBOX_ACK,
@@ -37,12 +38,14 @@ const mcpServer = withRuntime({
     INBOX_NEW,
     INBOX_ACK,
   ],
-  cors: { origin: "*" },
+  cors: false, // local clients only: no cross-origin access
 });
 
 export default {
   // biome-ignore lint: runtime fetch signature
-  fetch: (req: Request, env?: unknown, ctx?: unknown) => (mcpServer.fetch as Function)(req, env, ctx),
+  fetch: (req: Request, env?: unknown, ctx?: unknown) =>
+    isLocalRequest(req) ? (mcpServer.fetch as Function)(req, env, ctx) : forbidden(),
+  hostname: "127.0.0.1",
   port,
   idleTimeout: 120, // SEARCH_RUN can take ~1 min with host spacing
 };

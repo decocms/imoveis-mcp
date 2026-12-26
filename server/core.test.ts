@@ -141,3 +141,16 @@ test("photos: visual scores weigh heavily; rent needs move-in ready; gallery hel
   expect(glueImg("https://resizedimgs.zapimoveis.com.br/img/vr-listing/8b126981133909200b4c18e335c4903f/{description}.webp?action={action}&dimension={width}x{height}"))
     .toBe("https://resizedimgs.zapimoveis.com.br/img/vr-listing/8b126981133909200b4c18e335c4903f/foto.jpg?action=fit-in&dimension=800x600");
 });
+
+test("guard: only local clients reach the MCP endpoint", async () => {
+  const { isLocalRequest } = await import("./lib/guard.ts");
+  const r = (headers: Record<string, string>) => new Request("http://localhost:4848/mcp", { method: "POST", headers });
+  expect(isLocalRequest(r({ host: "localhost:4848" }))).toBe(true);
+  expect(isLocalRequest(r({ host: "127.0.0.1:4848" }))).toBe(true);
+  expect(isLocalRequest(r({ host: "[::1]:4848" }))).toBe(true);
+  // browser page (cross-origin) and DNS-rebinding hostnames are refused
+  expect(isLocalRequest(r({ host: "localhost:4848", origin: "https://example.com" }))).toBe(false);
+  expect(isLocalRequest(r({ host: "rebind.example.com:4848" }))).toBe(false);
+  expect(isLocalRequest(r({ host: "localhost.example.com" }))).toBe(false);
+  expect(isLocalRequest(r({ host: "192.168.0.10:4848" }))).toBe(false);
+});
